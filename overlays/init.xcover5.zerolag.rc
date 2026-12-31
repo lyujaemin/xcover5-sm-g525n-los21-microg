@@ -1,0 +1,34 @@
+# SM-G525N (Exynos 850 / s5e3830) Zero-Lag Boot Init Script
+# Installed to /system/etc/init/init.xcover5.zerolag.rc
+#
+# Applies kernel-level memory, CPU schedutil, I/O, and 0.5x animation defaults cleanly
+# without modifying stock vendor partition (Track A).
+
+on property:sys.boot_completed=1
+    # 1. 4GB RAM zRAM + VM tuning (zram0 defaults to lz4 via kernel patch 0001)
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/vfs_cache_pressure 80
+    write /proc/sys/vm/dirty_ratio 15
+    write /proc/sys/vm/dirty_background_ratio 5
+
+    # 2. Exynos 850 (Octa Cortex-A55) schedutil responsiveness (2ms rate limit)
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/rate_limit_us 2000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 2000
+
+    # 3. Flash storage latency reduction (eMMC / mmcblk0 — prefer kyber/mq-deadline, low read_ahead)
+    write /sys/block/mmcblk0/queue/scheduler kyber
+    write /sys/block/mmcblk0/queue/read_ahead_kb 128
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /sys/block/mmcblk0/queue/add_random 0
+
+    # 4. Default 0.5x window/transition/animator scales on first boot (applied once via persist flag)
+    start xcover5_firstboot_tune
+
+service xcover5_firstboot_tune /system/bin/sh /system/bin/xcover5_firstboot_tune.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:phhsu_daemon:s0

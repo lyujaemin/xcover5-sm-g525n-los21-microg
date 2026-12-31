@@ -1,0 +1,20 @@
+# Isolate workspace from large binaries, dumps, and source trees (RULES.md #1)
+*.img
+*.img.lz4
+*.img.xz
+*.tar
+*.tar.md5
+*.zip
+*.7z
+*.bin
+*.apk
+out/
+dump/
+kernel-src/
+aosp/
+lineage/
+__pycache__/
+*.pyc
+*.pk8
+*.jks
+*.key

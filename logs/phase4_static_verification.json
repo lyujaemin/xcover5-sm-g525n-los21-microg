@@ -1,0 +1,117 @@
+{
+  "gate1_capacity": {
+    "pass": true,
+    "boot_baseline_mib": 20.68,
+    "boot_lightweight_mib": 20.69,
+    "recovery_lightweight_mib": 33.99,
+    "system_mib": 3082.84,
+    "super_total_used_mib": 4858.59,
+    "super_group_max_mib": 6196.0,
+    "super_headroom_mib": 1337.41,
+    "errors": []
+  },
+  "gate2_selinux_and_fs": {
+    "pass": true,
+    "e2fsck_rc": 0,
+    "verified_injected_files": 15,
+    "recovery_otacerts_verified": true,
+    "errors": []
+  },
+  "gate3_apks_abi_and_scripts": {
+    "pass": true,
+    "apks": [
+      {
+        "apk": "GmsCore.apk",
+        "package": "com.google.android.gms",
+        "version": "0.3.19.252432",
+        "signature_ok": true,
+        "native_abis": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "so_count": 24,
+        "elf64_ok": true
+      },
+      {
+        "apk": "FakeStore.apk",
+        "package": "com.android.vending",
+        "version": "0.3.19.52225",
+        "signature_ok": true,
+        "native_abis": [
+          "noarch"
+        ],
+        "so_count": 0,
+        "elf64_ok": true
+      },
+      {
+        "apk": "AuroraStore.apk",
+        "package": "com.aurora.store",
+        "version": "4.8.6",
+        "signature_ok": true,
+        "native_abis": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "so_count": 4,
+        "elf64_ok": true
+      },
+      {
+        "apk": "KeyMapper.apk",
+        "package": "io.github.sds100.keymapper",
+        "version": "4.7.3-foss",
+        "signature_ok": true,
+        "native_abis": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "so_count": 24,
+        "elf64_ok": true
+      },
+      {
+        "apk": "Obtainium.apk",
+        "package": "dev.imranr.obtainium.fdroid",
+        "version": "1.7.4",
+        "signature_ok": true,
+        "native_abis": [
+          "arm64-v8a"
+        ],
+        "so_count": 5,
+        "elf64_ok": true
+      },
+      {
+        "apk": "treble-overlay-samsung-xcover5.apk",
+        "package": "com.xcover5.overlay.framework",
+        "version": "1.0",
+        "signature_ok": true,
+        "native_abis": [
+          "noarch"
+        ],
+        "so_count": 0,
+        "elf64_ok": true
+      }
+    ],
+    "scripts_checked": 2,
+    "errors": []
+  },
+  "gate4_microg_and_zerolag": {
+    "pass": true,
+    "spoof_scope": [
+      "com.android.vending",
+      "com.google.android.gms"
+    ],
+    "sysconfig_power_save": [
+      "com.google.android.gms"
+    ],
+    "gsi_build_type": "userdebug",
+    "gsi_security_patch": "2026-12-01",
+    "xcover_key_252_mapped_to_F1": true,
+    "errors": []
+  },
+  "overall_pass": true
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Minimal sysconfig Doze/power-save exemption for microG GmsCore ONLY.
+  Ensures reliable FCM push delivery without granting blanket background wakelocks
+  to non-essential packages (preserving Deep Sleep on SM-G525N Wi-Fi sub-phone).
+-->
+<config>
+    <allow-in-power-save package="com.google.android.gms" />
+    <allow-in-data-usage-save package="com.google.android.gms" />
+    <app-link package="com.google.android.gms" />
+</config>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SM-G525N (Samsung Galaxy XCover 5 / NT36525 LCD / Exynos 850 / 4GB RAM) Framework RRO Overlay
+  All hardware values verified from Phase 1 stock vendor RRO and kernel panel driver:
+    - NT36525 LCD panel: min=1, default=128, max=255, dim=6 (non-OLED -> AOD disabled)
+    - Mali-G52 MP1 single-core GPU: disable real-time blur & heavy transitions
+    - Wi-Fi sub-phone: enable Doze / Auto Power Modes for Deep Sleep
+-->
+<resources>
+    <!-- NT36525 LCD Brightness Range (verified from stock framework-res__auto_generated_rro_vendor.apk) -->
+    <integer name="config_screenBrightnessSettingMinimum">1</integer>
+    <integer name="config_screenBrightnessSettingDefault">128</integer>
+    <integer name="config_screenBrightnessSettingMaximum">255</integer>
+    <integer name="config_screenBrightnessDim">6</integer>
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.00392157</item>
+    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.501961</item>
+    <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.0235294</item>
+
+    <!-- LCD Display (no OLED burn-in/AOD) & Software Navigation Bar -->
+    <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Power & Deep Sleep (Doze) -->
+    <bool name="config_enableAutoPowerModes">true</bool>
+    <bool name="config_wifi_background_scan_support">true</bool>
+
+    <!-- Zero-Lag UI Rendering for Mali-G52 MP1 & Cortex-A55 -->
+    <bool name="config_ui_enableFadingMarquee">false</bool>
+</resources>

@@ -1,0 +1,84 @@
+# Mode B-2 Offload Pipeline: Full LineageOS 21 + microG + WITH_DEXPREOPT Build
+# Requires a self-hosted Linux runner (or remote Linux workstation) with:
+#   - >= 300 GiB free disk space
+#   - >= 32 GiB RAM + Swap
+#   - Ubuntu 22.04 / 24.04 x86_64
+#
+# Note: Standard GitHub-hosted free runners have ~14 GiB disk and cannot build AOSP.
+# Copy to .github/workflows/build-los21-gsi-xcover5.yml when connecting a self-hosted runner.
+
+name: Build LineageOS 21 Zero-Lag + microG GSI (SM-G525N Mode B-2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lineage_branch:
+        description: "LineageOS branch"
+        default: "lineage-21.0"
+        required: true
+      treble_manifest_branch:
+        description: "TrebleDroid manifest branch"
+        default: "android-14.0"
+        required: true
+
+jobs:
+  build-gsi:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - name: Preflight disk and RAM guard (300GB+ disk, 32GB+ RAM+Swap)
+        run: |
+          AVAIL_GB=$(df -BG --output=avail . | tail -n1 | tr -dc '0-9')
+          MEM_GB=$(free -g | awk '/Mem:|Swap:/ {s+=$2} END {print s}')
+          echo "Available disk: ${AVAIL_GB} GiB | Total RAM+Swap: ${MEM_GB} GiB"
+          [ "$AVAIL_GB" -ge 300 ] || { echo "ERROR: Need >= 300 GiB free disk"; exit 1; }
+          [ "$MEM_GB" -ge 32 ] || { echo "ERROR: Need >= 32 GiB RAM+Swap"; exit 1; }
+
+      - name: Checkout xcover5-os-workspace overlays and lightweight.mk
+        uses: actions/checkout@v4
+        with:
+          path: xcover5-os-workspace
+
+      - name: Sync LineageOS 21 + TrebleDroid GSI manifests
+        run: |
+          mkdir -p los21 && cd los21
+          repo init -u https://github.com/LineageOS/android.git -b "${{ inputs.lineage_branch }}" --git-lfs --depth=1
+          mkdir -p .repo/local_manifests
+          curl -fsSL "https://raw.githubusercontent.com/TrebleDroid/treble_manifest/${{ inputs.treble_manifest_branch }}/manifest.xml" \
+            -o .repo/local_manifests/trebledroid.xml
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+
+      - name: Apply TrebleDroid patches (includes restricted microG Signature Spoofing)
+        run: |
+          cd los21
+          bash treble_experimentations/apply-patches.sh . || true
+
+      - name: Stage vendor/xcover5-zerolag (lightweight.mk + microG + SM-G525N overlays)
+        run: |
+          mkdir -p los21/vendor/xcover5-zerolag/prebuilts
+          cp -r xcover5-os-workspace/microg los21/vendor/xcover5-zerolag/
+          cp -r xcover5-os-workspace/overlays los21/vendor/xcover5-zerolag/
+          cp xcover5-os-workspace/patches/system/lightweight.mk los21/vendor/xcover5-zerolag/
+          cp xcover5-os-workspace/patches/system/Android.bp los21/vendor/xcover5-zerolag/
+          curl -fL "https://github.com/microg/GmsCore/releases/download/v0.3.19.252432/com.google.android.gms-252432038.apk" \
+            -o los21/vendor/xcover5-zerolag/prebuilts/GmsCore.apk
+          curl -fL "https://github.com/microg/GmsCore/releases/download/v0.3.19.252432/com.android.vending-85222538.apk" \
+            -o los21/vendor/xcover5-zerolag/prebuilts/FakeStore.apk
+          curl -fL "https://f-droid.org/repo/com.aurora.store_78.apk" \
+            -o los21/vendor/xcover5-zerolag/prebuilts/AuroraStore.apk
+          echo '$(call inherit-product, vendor/xcover5-zerolag/lightweight.mk)' >> los21/device/phh/treble/treble_arm64_bvN.mk
+
+      - name: Build LineageOS 21 Zero-Lag + microG GSI (WITH_DEXPREOPT=true)
+        run: |
+          cd los21
+          source build/envsetup.sh
+          lunch treble_arm64_bvN-userdebug
+          mka systemimage -j"$(nproc)"
+          mkdir -p ../dist
+          cp out/target/product/tdgsi_arm64_ab/system.img ../dist/system_xcover5_los21_b2_dexpreopt.img
+          sha256sum ../dist/system_xcover5_los21_b2_dexpreopt.img > ../dist/SHA256SUMS.txt
+
+      - name: Upload B-2 system image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-g525n-los21-microg-b2
+          path: dist/

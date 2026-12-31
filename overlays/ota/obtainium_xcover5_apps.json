@@ -1,0 +1,30 @@
+{
+  "apps": [
+    {
+      "id": "com.google.android.gms",
+      "url": "https://github.com/microg/GmsCore",
+      "author": "microg",
+      "name": "microG Services (GmsCore)",
+      "additionalSettings": "{\"apkFilterRegEx\":\"com\\\\.google\\\\.android\\\\.gms-[0-9]+\\\\.apk$\"}"
+    },
+    {
+      "id": "com.android.vending",
+      "url": "https://github.com/microg/GmsCore",
+      "author": "microg",
+      "name": "microG Companion (FakeStore)",
+      "additionalSettings": "{\"apkFilterRegEx\":\"com\\\\.android\\\\.vending-[0-9]+\\\\.apk$\"}"
+    },
+    {
+      "id": "com.aurora.store",
+      "url": "https://f-droid.org/packages/com.aurora.store",
+      "author": "AuroraOSS",
+      "name": "Aurora Store"
+    },
+    {
+      "id": "io.github.sds100.keymapper",
+      "url": "https://f-droid.org/packages/io.github.sds100.keymapper",
+      "author": "sds100",
+      "name": "Key Mapper (XCover Button)"
+    }
+  ]
+}

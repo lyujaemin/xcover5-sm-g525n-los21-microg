@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Default runtime permission grants for microG on first boot (LineageOS 21 / Android 14).
+  Signature Spoofing remains strictly restricted to com.google.android.gms and com.android.vending.
+-->
+<exceptions>
+    <exception package="com.google.android.gms">
+        <permission name="android.permission.FAKE_PACKAGE_SIGNATURE" fixed="false"/>
+        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false"/>
+    </exception>
+    <exception package="com.android.vending">
+        <permission name="android.permission.FAKE_PACKAGE_SIGNATURE" fixed="false"/>
+    </exception>
+</exceptions>

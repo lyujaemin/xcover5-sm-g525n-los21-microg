@@ -1,0 +1,89 @@
+{
+  "lp_version": "10.0",
+  "metadata_max_size": 65536,
+  "metadata_slot_count": 2,
+  "logical_block_size": 4096,
+  "block_devices": [
+    {
+      "name": "super",
+      "size_bytes": 6501171200,
+      "alignment": 1048576,
+      "alignment_offset": 0,
+      "first_logical_sector": 2048
+    }
+  ],
+  "groups": [
+    {
+      "name": "default",
+      "flags": 0,
+      "maximum_size_bytes": 0
+    },
+    {
+      "name": "group_basic",
+      "flags": 0,
+      "maximum_size_bytes": 6496976896
+    }
+  ],
+  "partitions": [
+    {
+      "name": "system",
+      "group": "group_basic",
+      "attributes": "0x1",
+      "size_bytes": 4252839936,
+      "size_mib": 4055.82,
+      "extents": [
+        {
+          "num_sectors": 8306328,
+          "target_type": 0,
+          "target_data": 2048,
+          "target_source": 0
+        }
+      ]
+    },
+    {
+      "name": "vendor",
+      "group": "group_basic",
+      "attributes": "0x1",
+      "size_bytes": 466272256,
+      "size_mib": 444.67,
+      "extents": [
+        {
+          "num_sectors": 910688,
+          "target_type": 0,
+          "target_data": 8308736,
+          "target_source": 0
+        }
+      ]
+    },
+    {
+      "name": "product",
+      "group": "group_basic",
+      "attributes": "0x1",
+      "size_bytes": 1391382528,
+      "size_mib": 1326.93,
+      "extents": [
+        {
+          "num_sectors": 2717544,
+          "target_type": 0,
+          "target_data": 9220096,
+          "target_source": 0
+        }
+      ]
+    },
+    {
+      "name": "odm",
+      "group": "group_basic",
+      "attributes": "0x1",
+      "size_bytes": 4349952,
+      "size_mib": 4.15,
+      "extents": [
+        {
+          "num_sectors": 8496,
+          "target_type": 0,
+          "target_data": 11937792,
+          "target_source": 0
+        }
+      ]
+    }
+  ]
+}

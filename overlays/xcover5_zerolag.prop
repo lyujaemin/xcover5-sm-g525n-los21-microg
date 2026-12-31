@@ -1,0 +1,39 @@
+# ==============================================================================
+# SM-G525N (Exynos 850 / Mali-G52 MP1 / 4GB RAM) Zero-Lag & microG Properties
+# Appended to /system/build.prop during Phase 3 B-1 repack & B-2 product props
+# ==============================================================================
+
+# --- 1. GPU & UI Rendering Lightweight (Mali-G52 MP1 single-core) ---
+ro.surface_flinger.supports_background_blur=0
+persist.sys.sf.disable_blurs=1
+debug.renderengine.graphite=false
+persist.sys.ui.hw=1
+
+# --- 2. 4GB RAM LMKD PSI Tuning (avoid blunt ro.config.low_ram=true) ---
+# Override stock vendor ro.lmk.use_minfree_levels=true with PSI-based thresholds
+ro.lmk.use_psi=true
+ro.lmk.use_minfree_levels=false
+ro.lmk.psi_partial_stall_ms=70
+ro.lmk.psi_complete_stall_ms=700
+ro.lmk.thrashing_limit=100
+ro.lmk.thrashing_limit_decay=10
+ro.lmk.swap_free_low_percentage=10
+ro.lmk.kill_heaviest_task=true
+ro.lmk.kill_timeout_ms=100
+ro.lmk.debug=false
+
+# --- 3. Memory & Background Process Ceiling (reduce reload on 4GB RAM) ---
+ro.sys.fw.bg_apps_limit=24
+persist.device_config.activity_manager.max_cached_processes=24
+
+# --- 4. Wi-Fi Sub-phone & Telemetry Reduction ---
+persist.traced.enable=0
+ro.statsd.enable=false
+debug.atrace.tags.enableflags=0
+profiler.force_disable_err_rpt=1
+profiler.force_disable_ulog=1
+logcat.live=disable
+
+# --- 5. TrebleDroid / Samsung Exynos 850 Defaults ---
+# Force 340 DPI verified from stock vendor/build.prop
+ro.sf.lcd_density=340

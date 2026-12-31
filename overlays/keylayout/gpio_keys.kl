@@ -1,0 +1,15 @@
+# Samsung Galaxy XCover 5 (SM-G525N / s5e3830) — gpio_keys Keylayout
+# Verified from stock kernel DTS:
+#   arch/arm64/boot/dts/samsung/xcover5/xcover5_kor_open_w00_r02.dts (lines 1210-1234)
+#   - button@1: KEY_VOLUMEDOWN = 0x72 (114)
+#   - button@2: KEY_VOLUMEUP   = 0x73 (115)
+#   - button@3: KEY_HOT        = 0xfc (252), gpio-key,wakeup = <0x01>
+#
+# Mapped to standard conflict-free Android KEYCODE_F1 (131) so PhoneWindowManager
+# never hijacks the press and preinstalled Key Mapper (FOSS) can freely assign
+# Short Press / Double Press / Long Press to any app, flashlight, screenshot,
+# media control, or system toggle directly on the phone without root or PC.
+
+key 114   VOLUME_DOWN
+key 115   VOLUME_UP
+key 252   F1

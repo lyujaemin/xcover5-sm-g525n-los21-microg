@@ -1,0 +1,74 @@
+# Samsung Galaxy XCover 5 (SM-G525N / s5e3830) — Linux 5.10.246 Zero-Lag Lightweight Kernel Fragment
+# Applied on top of arch/arm64/configs/exynos850-xcover5kx_defconfig via scripts/kconfig/merge_config.sh
+#
+# Design Goals:
+#   1. Eliminate Samsung security/audit hooks that add per-exec CPU/I/O overhead or block GSI binaries
+#   2. Strip kernel debug/tracing/profiling hot-path overhead on Octa-core Cortex-A55 (no Big cores)
+#   3. Preserve PSTORE / console-ramoops for Phase 5 log-based bring-up debugging
+#   4. Keep Android 14 / LineageOS 21 GSI + 4GB RAM zRAM (LZ4/ZSTD) + PSI + BPF fully enabled
+
+# --- 1. Localversion tag ---
+CONFIG_LOCALVERSION="-xcover5-zerolag"
+# CONFIG_LOCALVERSION_AUTO is not set
+
+# --- 2. Disable Samsung audit/integrity hooks incompatible with or heavy on GSI ---
+# CONFIG_SECURITY_DEFEX is not set
+# CONFIG_FIVE is not set
+# CONFIG_PROCA is not set
+# CONFIG_KNOX_NCM is not set
+# CONFIG_SAMSUNG_LMKD_DEBUG is not set
+
+# --- 3. Strip heavy kernel debug, tracing, and profiling overhead ---
+# Note: Keep CONFIG_FTRACE=y so CONFIG_ANDROID_VENDOR_HOOKS (required by Exynos EMS scheduler)
+# remains active; disable only the heavy runtime tracers and kprobes.
+# CONFIG_DEBUG_INFO is not set
+# CONFIG_DEBUG_INFO_DWARF4 is not set
+# CONFIG_FUNCTION_TRACER is not set
+# CONFIG_DYNAMIC_FTRACE is not set
+# CONFIG_SCHED_TRACER is not set
+# CONFIG_STACK_TRACER is not set
+# CONFIG_KPROBES is not set
+# CONFIG_KRETPROBES is not set
+# CONFIG_DEBUG_LIST is not set
+# CONFIG_DEBUG_MISC is not set
+# CONFIG_SEC_DEBUG_SCHED_INFO is not set
+# CONFIG_SEC_DEBUG_SCHED_REPORT is not set
+# CONFIG_SEC_DEBUG_COREDUMP is not set
+# CONFIG_SEC_DEBUG_PM_DEVICE_INFO is not set
+# CONFIG_SEC_DEBUG_WQ_LOCKUP_INFO is not set
+# CONFIG_SEC_DEBUG_QSPIN_OWNER is not set
+# CONFIG_SEC_DEBUG_UNFROZEN_TASK is not set
+# CONFIG_SEC_DEBUG_WATCHDOGD_FOOTPRINT is not set
+
+# --- 4. Strip SCSC Wi-Fi/BT profiling & mutex-debug overhead (keep core WLAN/BT intact) ---
+# CONFIG_SCSC_WIFILOGGER is not set
+# CONFIG_SCSC_WLAN_ENHANCED_LOGGING is not set
+# CONFIG_SCSC_WLAN_MUTEX_DEBUG is not set
+# CONFIG_SCSC_WLAN_HIP4_PROFILING is not set
+# CONFIG_SCSC_WLAN_ENHANCED_BIGDATA is not set
+# CONFIG_SCSC_DBG_SAMPLER is not set
+# CONFIG_SCSC_FM_TEST is not set
+# CONFIG_SCSC_CM_MX_CLIENT_TEST is not set
+# CONFIG_SCSC_WLAN_HANG_TEST is not set
+
+# --- 5. Keep Phase 5 crash diagnostics (console-ramoops) enabled ---
+CONFIG_PSTORE=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_RAM=y
+
+# --- 6. Ensure Android 14 / LineageOS 21 GSI + 4GB RAM zRAM + schedutil + input booster ---
+CONFIG_PSI=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_CGROUP_BPF=y
+CONFIG_OVERLAY_FS=y
+CONFIG_ZRAM=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_ZSMALLOC=y
+CONFIG_CRYPTO_LZ4=y
+CONFIG_CRYPTO_ZSTD=y
+CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
+CONFIG_SEC_INPUT_BOOSTER=y
+CONFIG_SEC_INPUT_BOOSTER_SLSI=y
+CONFIG_MQ_IOSCHED_DEADLINE=y
+CONFIG_MQ_IOSCHED_KYBER=y
+CONFIG_MQ_IOSCHED_SSG=y

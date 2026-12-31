@@ -1,0 +1,33 @@
+From: XCover5 Zero-Lag OS Project
+Subject: [PATCH] xcover5: default zRAM to lz4 and lower schedutil transition_delay_us to 2ms
+
+On SM-G525N (Exynos 850 / s5e3830, Octa-core Cortex-A55 without Big cores):
+1. Stock zram_drv.c defaults to "lzo-rle"; switching default_compressor to "lz4"
+   cuts page-fault decompression latency under 4GB RAM pressure while preserving
+   runtime selection of zstd/lzo-rle via sysfs.
+2. Stock exynos-acme sets TRANSITION_LATENCY=5000000ns, causing schedutil's
+   default rate_limit_us to saturate at 10000us (10ms = 60% of a 60Hz frame).
+   Setting policy->transition_delay_us = 2000 (2ms) improves ramp-up latency
+   without disabling Deep Sleep or modifying DVFS tables.
+
+--- a/drivers/block/zram/zram_drv.c
++++ b/drivers/block/zram/zram_drv.c
+@@ -59,7 +59,7 @@ static DEFINE_IDR(zram_index_idr);
+ static DEFINE_MUTEX(zram_index_mutex);
+ 
+ static int zram_major;
+-static const char *default_compressor = "lzo-rle";
++static const char *default_compressor = "lz4";
+ 
+ static bool is_lzorle;
+ static unsigned char lzo_marker[4] = {0x11, 0x00, 0x00};
+--- a/drivers/cpufreq/exynos-acme.c
++++ b/drivers/cpufreq/exynos-acme.c
+@@ -236,6 +236,7 @@ static int exynos_cpufreq_init(struct cpufreq_policy *policy)
+ 	policy->fast_switch_possible = domain->fast_switch;
+ 	policy->freq_table = domain->freq_table;
+ 	policy->cpuinfo.transition_latency = TRANSITION_LATENCY;
++	policy->transition_delay_us = 2000;
+ 	policy->dvfs_possible_from_any_cpu = true;
+ 	cpumask_copy(policy->cpus, &domain->cpus);
+ 
