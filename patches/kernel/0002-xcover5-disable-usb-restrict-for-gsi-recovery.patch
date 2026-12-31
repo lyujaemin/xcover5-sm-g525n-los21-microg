@@ -1,0 +1,22 @@
+From: XCover5 Zero-Lag OS Project
+Subject: [PATCH] usb: notify: bypass bootloader usb_restrict=1 for GSI and recovery ADB
+
+Samsung S-Boot passes usb_notify_layer.usb_restrict=1 in recovery and holds
+USB initialization in usb_notify.c until One UI framework writes
+SUNNY_WORK_MODE to /sys/class/usb_notify/usb_control/usb_sl.
+LineageOS 21 GSI and stock recovery never send SUNNY_WORK_MODE, blocking
+ADB/MTP/OTG completely. Combined with CONFIG_DISABLE_LOCKSCREEN_USB_RESTRICTION=y,
+bypassing the usb_restrict==1 early return restores full USB/ADB functionality
+in both Android OS (GSI) and Recovery diagnostics.
+
+--- a/drivers/usb/notify/usb_notify.c
++++ b/drivers/usb/notify/usb_notify.c
+@@ -792,7 +792,7 @@ static void otg_notify_work(struct work_struct *data)
+ 
+ 	pr_info("%s +\n", __func__);
+ 
+-	if (usb_restrict == 1) {
++	if (0 && usb_restrict == 1) {
+ 		pr_info("%s usb restrict param is set, disable all USB operations\n", __func__);
+ 		return;
+ 	}

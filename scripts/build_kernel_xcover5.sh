@@ -38,7 +38,7 @@ elif [ "$MODE" = "lightweight" ]; then
   OUT="$PHASE2_DIR/out-lightweight"
   if [ ! -d "$KSRC" ]; then
     cp -al "$KSRC_STOCK" "$KSRC"
-    for f in drivers/block/zram/zram_drv.c drivers/cpufreq/exynos-acme.c; do
+    for f in drivers/block/zram/zram_drv.c drivers/cpufreq/exynos-acme.c drivers/usb/notify/usb_notify.c; do
       cp --remove-destination "$KSRC_STOCK/$f" "$KSRC/$f"
       chmod u+w "$KSRC/$f"
     done

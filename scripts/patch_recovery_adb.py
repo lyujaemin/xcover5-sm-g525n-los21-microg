@@ -32,8 +32,8 @@ PROP_OVERRIDES = {
     "ro.debuggable": "1",
     "ro.force.debuggable": "1",
     "persist.sys.usb.config": "adb",
-    "ro.recovery.usb.vid": "04E8",
-    "ro.recovery.usb.adb.pid": "6860",
+    "ro.recovery.usb.vid": "18D1",
+    "ro.recovery.usb.adb.pid": "D001",
 }
 
 
@@ -57,8 +57,9 @@ def patch_prop_default(text: str) -> str:
 
 def patch_init_recovery(text: str) -> str:
     addition = (
-        "\n# Phase 5 bring-up diagnostics: mount pstore and ensure adbd is active\n"
+        "\n# Phase 5 bring-up diagnostics: unlock Samsung usb_notify, mount pstore, keep adbd active\n"
         "on boot\n"
+        "    write /sys/class/usb_notify/usb_control/usb_sl SUNNY_WORK_MODE\n"
         "    mkdir /sys/fs/pstore 0750 system log\n"
         "    mount pstore pstore /sys/fs/pstore\n"
         "    setprop sys.usb.controller 13600000.dwc3\n"
@@ -73,7 +74,7 @@ def patch_init_recovery(text: str) -> str:
 
 
 def patch_recovery_init_rc(text: str) -> str:
-    """Prevent /system/bin/recovery from tearing down adbd via sys.usb.config=none."""
+    """Prevent /system/bin/recovery from tearing down adbd via sys.usb.config=none (non-looping no-op)."""
     old_block = (
         "on property:sys.usb.config=none && property:sys.usb.configfs=1\n"
         '    write /config/usb_gadget/g1/UDC "none"\n'
@@ -84,9 +85,9 @@ def patch_recovery_init_rc(text: str) -> str:
         "    setprop sys.usb.state ${sys.usb.config}"
     )
     new_block = (
-        "# Phase 5 bring-up: keep adbd alive even when stock recovery sets sys.usb.config=none\n"
+        "# Phase 5 bring-up: ignore sys.usb.config=none teardown from stock recovery (no property loop)\n"
         "on property:sys.usb.config=none && property:sys.usb.configfs=1\n"
-        "    setprop sys.usb.config adb\n"
+        "    write /sys/class/usb_notify/usb_control/usb_sl SUNNY_WORK_MODE\n"
         "    start adbd"
     )
     if old_block not in text:
